@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Box Premier League - Player Registration</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <header class="brand-header">
+            <h1>Box Premier League</h1>
+            <p class="subtitle">Player Registration — 35+ Category</p>
+        </header>
+
+        <main>
+            <form id="registration-form" novalidate>
+
+                <!-- 1. Center -->
+                <div class="form-group">
+                    <label for="center">Center <span class="required" aria-hidden="true">*</span></label>
+                    <select id="center" name="center" aria-required="true" aria-describedby="center-error" required>
+                        <option value="">-- Select your center --</option>
+                        <option value="Center 1">Center 1</option>
+                        <option value="Center 2">Center 2</option>
+                        <option value="Center 3">Center 3</option>
+                        <option value="Center 4">Center 4</option>
+                        <option value="Center 5">Center 5</option>
+                        <option value="Center 6">Center 6</option>
+                        <option value="Center 7">Center 7</option>
+                        <option value="Center 8">Center 8</option>
+                        <option value="Center 9">Center 9</option>
+                        <option value="Center 10">Center 10</option>
+                        <option value="Center 11">Center 11</option>
+                        <option value="Center 12">Center 12</option>
+                        <option value="Center 13">Center 13</option>
+                        <option value="Center 14">Center 14</option>
+                        <option value="Center 15">Center 15</option>
+                        <option value="Center 16">Center 16</option>
+                    </select>
+                    <div id="center-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 2. Full Name -->
+                <div class="form-group">
+                    <label for="fullName">Full Name <span class="required" aria-hidden="true">*</span></label>
+                    <input type="text" id="fullName" name="fullName" maxlength="100" aria-required="true" aria-describedby="fullName-error" required placeholder="Enter your full name">
+                    <div id="fullName-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 3. Date of Birth -->
+                <div class="form-group">
+                    <label for="dateOfBirth">Date of Birth <span class="required" aria-hidden="true">*</span></label>
+                    <input type="date" id="dateOfBirth" name="dateOfBirth" aria-required="true" aria-describedby="dateOfBirth-error" required>
+                    <div id="dateOfBirth-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 4. Age (read-only auto-calculated) -->
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <input type="text" id="age" name="age" readonly aria-describedby="age-description" tabindex="-1">
+                    <span id="age-description" class="field-description">Auto-calculated from date of birth</span>
+                </div>
+
+                <!-- Eligibility Banner (hidden by default) -->
+                <div id="eligibility-banner" class="eligibility-banner" role="alert" aria-live="assertive" hidden>
+                    You are not eligible
+                </div>
+
+                <!-- 5. Date of Birth Proof - file upload -->
+                <div class="form-group">
+                    <label for="dobProof">Date of Birth Proof <span class="required" aria-hidden="true">*</span></label>
+                    <input type="file" id="dobProof" name="dobProof" accept="image/png,image/jpeg,application/pdf" aria-required="true" aria-describedby="dobProof-error dobProof-description">
+                    <span id="dobProof-description" class="field-description">Accepted formats: PNG, JPEG, PDF (max 5MB)</span>
+                    <div id="dobProof-preview" class="upload-preview"></div>
+                    <div id="dobProof-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 6. Contact Number -->
+                <div class="form-group">
+                    <label for="contactNumber">Contact Number <span class="required" aria-hidden="true">*</span></label>
+                    <div class="contact-number-group">
+                        <select id="countryCode" name="countryCode" aria-label="Country code" disabled aria-describedby="countryCode-description">
+                            <option value="+91">+91 (India)</option>
+                            <option value="+1">+1 (USA/Canada)</option>
+                            <option value="+44">+44 (UK)</option>
+                            <option value="+61">+61 (Australia)</option>
+                            <option value="+971">+971 (UAE)</option>
+                            <option value="+65">+65 (Singapore)</option>
+                            <option value="+60">+60 (Malaysia)</option>
+                            <option value="+974">+974 (Qatar)</option>
+                            <option value="+966">+966 (Saudi Arabia)</option>
+                            <option value="+968">+968 (Oman)</option>
+                            <option value="+973">+973 (Bahrain)</option>
+                            <option value="+64">+64 (New Zealand)</option>
+                            <option value="+27">+27 (South Africa)</option>
+                            <option value="+49">+49 (Germany)</option>
+                            <option value="+33">+33 (France)</option>
+                        </select>
+                        <input type="tel" id="contactNumber" name="contactNumber" aria-required="true" aria-describedby="contactNumber-error" required placeholder="Enter your phone number">
+                    </div>
+                    <div class="checkbox-inline">
+                        <input type="checkbox" id="notIndianNumber" name="notIndianNumber" aria-describedby="countryCode-description">
+                        <label for="notIndianNumber">Not an Indian number</label>
+                    </div>
+                    <span id="countryCode-description" class="field-description">Default: +91 (India). Check the box above to select a different country code.</span>
+                    <div id="contactNumber-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 7. Email Address -->
+                <div class="form-group">
+                    <label for="email">Email Address <span class="required" aria-hidden="true">*</span></label>
+                    <input type="email" id="email" name="email" aria-required="true" aria-describedby="email-error" required placeholder="Enter your email address">
+                    <div id="email-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 8. Recent Photo - file upload -->
+                <div class="form-group">
+                    <label for="recentPhoto">Recent Photo <span class="required" aria-hidden="true">*</span></label>
+                    <input type="file" id="recentPhoto" name="recentPhoto" accept="image/png,image/jpeg,application/pdf" aria-required="true" aria-describedby="recentPhoto-error recentPhoto-description">
+                    <span id="recentPhoto-description" class="field-description">Accepted formats: PNG, JPEG, PDF (max 5MB)</span>
+                    <div id="recentPhoto-preview" class="upload-preview"></div>
+                    <div id="recentPhoto-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 9. Address Proof - file upload -->
+                <div class="form-group">
+                    <label for="addressProof">Address Proof <span class="required" aria-hidden="true">*</span></label>
+                    <input type="file" id="addressProof" name="addressProof" accept="image/png,image/jpeg,application/pdf" aria-required="true" aria-describedby="addressProof-error addressProof-description">
+                    <span id="addressProof-description" class="field-description">Accepted formats: PNG, JPEG, PDF (max 5MB)</span>
+                    <div id="addressProof-preview" class="upload-preview"></div>
+                    <div id="addressProof-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 10. Playing Role -->
+                <fieldset class="form-group">
+                    <legend>Playing Role <span class="required" aria-hidden="true">*</span></legend>
+                    <div class="radio-group" role="radiogroup" aria-required="true" aria-describedby="playingRole-error">
+                        <div class="radio-option">
+                            <input type="radio" id="role-batter" name="playingRole" value="Batter" required>
+                            <label for="role-batter">Batter</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="role-bowler" name="playingRole" value="Bowler">
+                            <label for="role-bowler">Bowler</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="role-allrounder" name="playingRole" value="All-Rounder">
+                            <label for="role-allrounder">All-Rounder</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="role-wicketkeeper" name="playingRole" value="Wicket-Keeper">
+                            <label for="role-wicketkeeper">Wicket-Keeper</label>
+                        </div>
+                    </div>
+                    <div id="playingRole-error" class="error-message" role="alert" aria-live="polite"></div>
+                </fieldset>
+
+                <!-- 11. Batting Style -->
+                <fieldset class="form-group">
+                    <legend>Batting Style <span class="required" aria-hidden="true">*</span></legend>
+                    <div class="radio-group" role="radiogroup" aria-required="true" aria-describedby="battingStyle-error">
+                        <div class="radio-option">
+                            <input type="radio" id="bat-right" name="battingStyle" value="Right-Handed" required>
+                            <label for="bat-right">Right-Handed</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="bat-left" name="battingStyle" value="Left-Handed">
+                            <label for="bat-left">Left-Handed</label>
+                        </div>
+                    </div>
+                    <div id="battingStyle-error" class="error-message" role="alert" aria-live="polite"></div>
+                </fieldset>
+
+                <!-- 12. Bowling Style -->
+                <fieldset class="form-group">
+                    <legend>Bowling Style <span class="required" aria-hidden="true">*</span></legend>
+                    <div class="radio-group" role="radiogroup" aria-required="true" aria-describedby="bowlingStyle-error">
+                        <div class="radio-option">
+                            <input type="radio" id="bowl-rap" name="bowlingStyle" value="Right Arm Pace" required>
+                            <label for="bowl-rap">Right Arm Pace</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="bowl-lap" name="bowlingStyle" value="Left Arm Pace">
+                            <label for="bowl-lap">Left Arm Pace</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="bowl-ras" name="bowlingStyle" value="Right Arm Spin">
+                            <label for="bowl-ras">Right Arm Spin</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="bowl-las" name="bowlingStyle" value="Left Arm Spin">
+                            <label for="bowl-las">Left Arm Spin</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="bowl-rhs" name="bowlingStyle" value="Right Hand Swing">
+                            <label for="bowl-rhs">Right Hand Swing</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="bowl-lhs" name="bowlingStyle" value="Left Hand Swing">
+                            <label for="bowl-lhs">Left Hand Swing</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="bowl-na" name="bowlingStyle" value="Not Applicable">
+                            <label for="bowl-na">Not Applicable</label>
+                        </div>
+                        <div class="radio-option">
+                            <input type="radio" id="bowl-all" name="bowlingStyle" value="All">
+                            <label for="bowl-all">All</label>
+                        </div>
+                    </div>
+                    <div id="bowlingStyle-error" class="error-message" role="alert" aria-live="polite"></div>
+                </fieldset>
+
+                <!-- 13. Previous Cricket Experience -->
+                <div class="form-group">
+                    <label for="previousExperience">Previous Cricket Experience</label>
+                    <textarea id="previousExperience" name="previousExperience" rows="4" aria-describedby="previousExperience-description" placeholder="Describe your previous cricket experience (optional)"></textarea>
+                    <span id="previousExperience-description" class="field-description">Optional: Share details about your cricket background</span>
+                </div>
+
+                <!-- 14. Grading Session Consent -->
+                <div class="form-group consent-group">
+                    <div class="checkbox-inline">
+                        <input type="checkbox" id="gradingConsent" name="gradingConsent" aria-required="true" aria-describedby="gradingConsent-error" required>
+                        <label for="gradingConsent">I agree to be present for the grading session <span class="required" aria-hidden="true">*</span></label>
+                    </div>
+                    <div id="gradingConsent-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 15. T-Shirt Size -->
+                <div class="form-group">
+                    <label for="tShirtSize">T-Shirt Size <span class="required" aria-hidden="true">*</span></label>
+                    <select id="tShirtSize" name="tShirtSize" aria-required="true" aria-describedby="tShirtSize-error" required>
+                        <option value="">-- Select size --</option>
+                        <option value="XS">XS</option>
+                        <option value="S">S</option>
+                        <option value="M">M</option>
+                        <option value="L">L</option>
+                        <option value="XL">XL</option>
+                        <option value="XXL">XXL</option>
+                        <option value="XXXL">XXXL</option>
+                    </select>
+                    <div id="tShirtSize-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 16. T-Shirt Number -->
+                <div class="form-group">
+                    <label for="tShirtNumber">T-Shirt Number <span class="required" aria-hidden="true">*</span></label>
+                    <input type="number" id="tShirtNumber" name="tShirtNumber" min="0" aria-required="true" aria-describedby="tShirtNumber-error" required placeholder="Enter preferred jersey number">
+                    <div id="tShirtNumber-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 17. Terms & Conditions Consent -->
+                <div class="form-group consent-group">
+                    <div class="checkbox-inline">
+                        <input type="checkbox" id="termsConsent" name="termsConsent" aria-required="true" aria-describedby="termsConsent-error" required>
+                        <label for="termsConsent">I agree to the Terms &amp; Conditions <span class="required" aria-hidden="true">*</span></label>
+                    </div>
+                    <div id="termsConsent-error" class="error-message" role="alert" aria-live="polite"></div>
+                </div>
+
+                <!-- 18. Payment Section -->
+                <section class="payment-section" aria-labelledby="payment-heading">
+                    <h2 id="payment-heading">Payment</h2>
+                    <div class="fee-display">
+                        <p>Registration Fee: <strong>₹1,500</strong></p>
+                    </div>
+                    <div id="consent-warning" class="consent-warning" role="status" aria-live="polite">
+                        Please accept both consent checkboxes to proceed with payment.
+                    </div>
+                    <button type="button" id="proceedToPay" class="btn-pay" disabled aria-describedby="consent-warning">
+                        Proceed to Pay
+                    </button>
+                    <div id="payment-status" class="payment-status" role="status" aria-live="polite"></div>
+                    <div id="qr-code-container" class="qr-code-container" hidden></div>
+                </section>
+
+            </form>
+        </main>
+
+        <!-- Confirmation Page (hidden by default, shown after successful payment) -->
+        <section id="confirmation-page" class="confirmation-page" hidden aria-labelledby="confirmation-heading">
+            <div class="confirmation-icon" aria-hidden="true">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Success checkmark">
+                    <circle cx="32" cy="32" r="30" stroke="#22c55e" stroke-width="4" fill="#f0fdf4"/>
+                    <path d="M20 33l8 8 16-16" stroke="#22c55e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                </svg>
+            </div>
+            <h2 id="confirmation-heading">Registration Successful!</h2>
+            <p class="confirmation-message">Registration successful! A confirmation email will be sent to your registered email address.</p>
+            <div class="confirmation-details">
+                <div class="confirmation-detail-row">
+                    <span class="confirmation-label">Registration ID:</span>
+                    <strong id="conf-registration-id"></strong>
+                </div>
+                <div class="confirmation-detail-row">
+                    <span class="confirmation-label">Player Name:</span>
+                    <strong id="conf-player-name"></strong>
+                </div>
+                <div class="confirmation-detail-row">
+                    <span class="confirmation-label">Center:</span>
+                    <strong id="conf-center"></strong>
+                </div>
+                <div class="confirmation-detail-row">
+                    <span class="confirmation-label">Amount Paid:</span>
+                    <strong id="conf-amount"></strong>
+                </div>
+                <div class="confirmation-detail-row">
+                    <span class="confirmation-label">Registration Date:</span>
+                    <strong id="conf-timestamp"></strong>
+                </div>
+            </div>
+            <div class="confirmation-actions">
+                <button type="button" id="print-receipt" class="btn-print" aria-label="Print receipt">
+                    Print Receipt
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/validators.js"></script>
+    <script src="js/upload.js"></script>
+    <script src="js/payment.js"></script>
+</body>
+</html>

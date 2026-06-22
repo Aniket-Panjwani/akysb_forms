@@ -1,0 +1,509 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Box Premier League Registration System - Serverless infrastructure
+  using AWS free-tier services.
+
+Globals:
+  Function:
+    Runtime: python3.11
+    MemorySize: 128
+    Timeout: 30
+    Environment:
+      Variables:
+        DYNAMODB_TABLE_TEMP_SESSIONS: !Ref TempSessionsTable
+        DYNAMODB_TABLE_REGISTRATIONS: !Ref RegistrationsTable
+        DYNAMODB_TABLE_COUNTERS: !Ref CountersTable
+        S3_DOCUMENTS_BUCKET: !Ref DocumentsBucket
+        SES_FROM_EMAIL: !Ref SESFromEmail
+        UPI_MERCHANT_VPA: !Ref UPIMerchantVPA
+        UPI_MERCHANT_NAME: !Ref UPIMerchantName
+        REGISTRATION_FEE_AMOUNT: !Ref RegistrationFeeAmount
+
+Parameters:
+  SESFromEmail:
+    Type: String
+    Default: noreply@verified-domain.com
+    Description: Verified SES sender email address
+
+  UPIMerchantVPA:
+    Type: String
+    Default: merchant@upi
+    Description: UPI Merchant Virtual Payment Address
+
+  UPIMerchantName:
+    Type: String
+    Default: Box Premier League
+    Description: UPI Merchant display name
+
+  RegistrationFeeAmount:
+    Type: String
+    Default: "1500"
+    Description: Registration fee in INR
+
+  OrganizerEmail:
+    Type: String
+    Default: organizer@example.com
+    Description: Organizer email for CloudWatch alarm notifications
+
+  UPIWebhookSecret:
+    Type: String
+    NoEcho: true
+    Default: change-me-in-production
+    Description: HMAC secret for UPI payment webhook signature verification
+
+  GoogleSheetsSpreadsheetId:
+    Type: String
+    Default: ""
+    Description: Google Sheets spreadsheet ID for registration data export
+
+Resources:
+  # ============================================================
+  # DynamoDB Tables
+  # ============================================================
+
+  TempSessionsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: BPL-TempSessions
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: sessionId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: sessionId
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  RegistrationsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: BPL-Registrations
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: registrationId
+          AttributeType: S
+        - AttributeName: center
+          AttributeType: S
+      KeySchema:
+        - AttributeName: registrationId
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: CenterIndex
+          KeySchema:
+            - AttributeName: center
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+      StreamSpecification:
+        StreamViewType: NEW_IMAGE
+      SSESpecification:
+        SSEEnabled: true
+
+  CountersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: BPL-Counters
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: counterName
+          AttributeType: S
+      KeySchema:
+        - AttributeName: counterName
+          KeyType: HASH
+
+  # ============================================================
+  # S3 Buckets
+  # ============================================================
+
+  StaticSiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      WebsiteConfiguration:
+        IndexDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  StaticSiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref StaticSiteBucket
+      PolicyDocument:
+        Statement:
+          - Sid: AllowCloudFrontOAC
+            Effect: Allow
+            Principal:
+              Service: cloudfront.amazonaws.com
+            Action: s3:GetObject
+            Resource: !Sub "${StaticSiteBucket.Arn}/*"
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub "arn:aws:cloudfront::${AWS::AccountId}:distribution/${CloudFrontDistribution}"
+
+  DocumentsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub "bpl-documents-${AWS::AccountId}-${AWS::Region}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      LifecycleConfiguration:
+        Rules:
+          - Id: DeleteTempUploadsAfter1Day
+            Prefix: "temp/"
+            Status: Enabled
+            ExpirationInDays: 1
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - "*"
+            AllowedMethods:
+              - PUT
+            AllowedOrigins:
+              - "*"
+            MaxAge: 3600
+
+  # ============================================================
+  # Lambda Functions
+  # ============================================================
+
+  GenerateUploadUrlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: bpl-generateUploadUrl
+      Handler: handler.lambda_handler
+      CodeUri: ../backend/lambdas/generate_upload_url/
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Ref DocumentsBucket
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BPLApi
+            Path: /upload-url
+            Method: POST
+
+  ValidateAndInitiateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: bpl-validateAndInitiate
+      Handler: handler.lambda_handler
+      CodeUri: ../backend/lambdas/validate_and_initiate/
+      Environment:
+        Variables:
+          UPI_WEBHOOK_SECRET: !Ref UPIWebhookSecret
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TempSessionsTable
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BPLApi
+            Path: /register
+            Method: POST
+
+  PaymentWebhookFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: bpl-paymentWebhook
+      Handler: handler.lambda_handler
+      CodeUri: ../backend/lambdas/payment_webhook/
+      Environment:
+        Variables:
+          UPI_WEBHOOK_SECRET: !Ref UPIWebhookSecret
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref TempSessionsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RegistrationsTable
+        - DynamoDBCrudPolicy:
+            TableName: !Ref CountersTable
+        - S3CrudPolicy:
+            BucketName: !Ref DocumentsBucket
+        - SESCrudPolicy:
+            IdentityName: !Ref SESFromEmail
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BPLApi
+            Path: /payment-webhook
+            Method: POST
+
+  PaymentStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: bpl-paymentStatus
+      Handler: handler.lambda_handler
+      CodeUri: ../backend/lambdas/payment_status/
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref TempSessionsTable
+        - DynamoDBReadPolicy:
+            TableName: !Ref RegistrationsTable
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BPLApi
+            Path: /payment-status/{sessionId}
+            Method: GET
+
+  ExportToSheetsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: bpl-exportToSheets
+      Handler: handler.lambda_handler
+      CodeUri: ../backend/lambdas/export_to_sheets/
+      Timeout: 60
+      Environment:
+        Variables:
+          GOOGLE_SHEETS_CREDENTIALS: "{{resolve:secretsmanager:bpl/google-sheets-credentials}}"
+          GOOGLE_SHEETS_SPREADSHEET_ID: !Ref GoogleSheetsSpreadsheetId
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref RegistrationsTable
+      Events:
+        DynamoDBStream:
+          Type: DynamoDB
+          Properties:
+            Stream: !GetAtt RegistrationsTable.StreamArn
+            StartingPosition: TRIM_HORIZON
+            BatchSize: 1
+            FilterCriteria:
+              Filters:
+                - Pattern: '{"eventName": ["INSERT"]}'
+
+  CsvExportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: bpl-csvExport
+      Handler: handler.lambda_handler
+      CodeUri: ../backend/lambdas/csv_export/
+      Timeout: 60
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref RegistrationsTable
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            RestApiId: !Ref BPLApi
+            Path: /export/csv
+            Method: GET
+            Auth:
+              ApiKeyRequired: true
+
+  # ============================================================
+  # API Gateway
+  # ============================================================
+
+  BPLApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: BPL-RegistrationAPI
+      StageName: prod
+      Cors:
+        AllowMethods: "'GET,POST,OPTIONS'"
+        AllowHeaders: "'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token'"
+        AllowOrigin: "'*'"
+      Auth:
+        ApiKeyRequired: false
+        UsagePlan:
+          CreateUsagePlan: PER_API
+          UsagePlanName: BPLUsagePlan
+          Throttle:
+            BurstLimit: 50
+            RateLimit: 25
+
+  # ============================================================
+  # CloudFront Distribution
+  # ============================================================
+
+  CloudFrontOAC:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: BPL-StaticSite-OAC
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  CloudFrontDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        DefaultRootObject: index.html
+        Origins:
+          - Id: S3StaticSiteOrigin
+            DomainName: !GetAtt StaticSiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt CloudFrontOAC.Id
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: S3StaticSiteOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+          CachedMethods:
+            - GET
+            - HEAD
+          ForwardedValues:
+            QueryString: false
+            Cookies:
+              Forward: none
+          Compress: true
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+        CustomErrorResponses:
+          - ErrorCode: 403
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+          - ErrorCode: 404
+            ResponseCode: 200
+            ResponsePagePath: /index.html
+
+  # ============================================================
+  # SES Email Identity
+  # ============================================================
+
+  SESEmailIdentity:
+    Type: AWS::SES::EmailIdentity
+    Properties:
+      EmailIdentity: !Ref SESFromEmail
+
+  # ============================================================
+  # CloudWatch Alarms - Free Tier Usage Monitoring
+  # ============================================================
+
+  AlarmSNSTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      TopicName: BPL-FreeTierAlarms
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref OrganizerEmail
+
+  LambdaInvocationsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: BPL-Lambda-FreeTier-80Percent
+      AlarmDescription: >
+        Lambda invocations approaching free-tier limit (80% of 1M requests/month).
+      Namespace: AWS/Lambda
+      MetricName: Invocations
+      Statistic: Sum
+      Period: 2592000
+      EvaluationPeriods: 1
+      Threshold: 800000
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlarmSNSTopic
+
+  APIGatewayCallsAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: BPL-APIGateway-FreeTier-80Percent
+      AlarmDescription: >
+        API Gateway calls approaching free-tier limit (80% of 1M calls/month).
+      Namespace: AWS/ApiGateway
+      MetricName: Count
+      Dimensions:
+        - Name: ApiName
+          Value: BPL-RegistrationAPI
+      Statistic: Sum
+      Period: 2592000
+      EvaluationPeriods: 1
+      Threshold: 800000
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlarmSNSTopic
+
+  DynamoDBReadCapacityAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: BPL-DynamoDB-ReadCapacity-80Percent
+      AlarmDescription: >
+        DynamoDB read capacity approaching free-tier limit.
+      Namespace: AWS/DynamoDB
+      MetricName: ConsumedReadCapacityUnits
+      Dimensions:
+        - Name: TableName
+          Value: !Ref RegistrationsTable
+      Statistic: Sum
+      Period: 2592000
+      EvaluationPeriods: 1
+      Threshold: 200000
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlarmSNSTopic
+
+  DynamoDBWriteCapacityAlarm:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: BPL-DynamoDB-WriteCapacity-80Percent
+      AlarmDescription: >
+        DynamoDB write capacity approaching free-tier limit.
+      Namespace: AWS/DynamoDB
+      MetricName: ConsumedWriteCapacityUnits
+      Dimensions:
+        - Name: TableName
+          Value: !Ref RegistrationsTable
+      Statistic: Sum
+      Period: 2592000
+      EvaluationPeriods: 1
+      Threshold: 200000
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+      AlarmActions:
+        - !Ref AlarmSNSTopic
+
+# ============================================================
+# Outputs
+# ============================================================
+
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value: !Sub "https://${BPLApi}.execute-api.${AWS::Region}.amazonaws.com/prod"
+
+  CloudFrontURL:
+    Description: CloudFront distribution URL for the static site
+    Value: !Sub "https://${CloudFrontDistribution.DomainName}"
+
+  StaticSiteBucketName:
+    Description: S3 bucket name for static site deployment
+    Value: !Ref StaticSiteBucket
+
+  DocumentsBucketName:
+    Description: S3 bucket name for document uploads
+    Value: !Ref DocumentsBucket
+
+  TempSessionsTableName:
+    Description: DynamoDB TempSessions table name
+    Value: !Ref TempSessionsTable
+
+  RegistrationsTableName:
+    Description: DynamoDB Registrations table name
+    Value: !Ref RegistrationsTable
+
+  CountersTableName:
+    Description: DynamoDB Counters table name
+    Value: !Ref CountersTable
+
+  RegistrationsTableStreamArn:
+    Description: DynamoDB Registrations table stream ARN
+    Value: !GetAtt RegistrationsTable.StreamArn

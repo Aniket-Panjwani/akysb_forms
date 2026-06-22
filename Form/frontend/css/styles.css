@@ -1,0 +1,857 @@
+/* Box Premier League - Registration Form Styles */
+/* Mobile-first responsive design */
+
+/* ─── CSS Custom Properties (Design Tokens) ──────────────────────────────────── */
+
+:root {
+  /* Colors - Cricket-themed palette */
+  --color-primary: #1e40af;
+  --color-primary-dark: #1e3a8a;
+  --color-primary-light: #dbeafe;
+  --color-accent: #16a34a;
+  --color-accent-dark: #15803d;
+  --color-accent-light: #dcfce7;
+
+  /* Neutrals */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #d1d5db;
+  --color-border-focus: #3b82f6;
+  --color-text: #111827;
+  --color-text-muted: #6b7280;
+  --color-text-light: #9ca3af;
+
+  /* Feedback */
+  --color-error: #dc2626;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fca5a5;
+  --color-warning: #d97706;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fcd34d;
+  --color-success: #16a34a;
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+
+  /* Typography */
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+  --font-size-3xl: 2rem;
+
+  /* Borders & Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 200ms ease;
+}
+
+/* ─── Reset & Base ───────────────────────────────────────────────────────────── */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─── App Container ──────────────────────────────────────────────────────────── */
+
+#app {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--spacing-md);
+  padding-bottom: var(--spacing-2xl);
+}
+
+/* ─── Brand Header ───────────────────────────────────────────────────────────── */
+
+.brand-header {
+  text-align: center;
+  padding: var(--spacing-xl) var(--spacing-md);
+  margin-bottom: var(--spacing-xl);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  border-radius: var(--radius-xl);
+  color: #ffffff;
+  box-shadow: var(--shadow-md);
+}
+
+.brand-header h1 {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  margin-bottom: var(--spacing-xs);
+  letter-spacing: -0.025em;
+}
+
+.brand-header .subtitle {
+  font-size: var(--font-size-sm);
+  opacity: 0.9;
+  font-weight: 400;
+}
+
+/* ─── Form Base ──────────────────────────────────────────────────────────────── */
+
+#registration-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+/* ─── Form Groups ────────────────────────────────────────────────────────────── */
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.form-group label,
+.form-group legend {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Fieldset reset for radio groups */
+fieldset.form-group {
+  border: none;
+  padding: 0;
+}
+
+fieldset.form-group legend {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-sm);
+}
+
+/* ─── Required Indicator ─────────────────────────────────────────────────────── */
+
+.required {
+  color: var(--color-error);
+  font-weight: 700;
+  margin-left: 2px;
+}
+
+/* ─── Input Fields (text, email, tel, number, date) ──────────────────────────── */
+
+input[type="text"],
+input[type="email"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: var(--font-size-base);
+  font-family: var(--font-family);
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+input[type="text"]::placeholder,
+input[type="email"]::placeholder,
+input[type="tel"]::placeholder,
+input[type="number"]::placeholder,
+textarea::placeholder {
+  color: var(--color-text-light);
+}
+
+/* Read-only fields */
+input[readonly] {
+  background-color: #f3f4f6;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+/* Select dropdown arrow */
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  padding-right: 2.5rem;
+}
+
+select:disabled {
+  background-color: #f3f4f6;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* Textarea */
+textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+/* ─── Error States ───────────────────────────────────────────────────────────── */
+
+.form-group.has-error input,
+.form-group.has-error select,
+.form-group.has-error textarea,
+input.error,
+select.error,
+textarea.error {
+  border-color: var(--color-error);
+  background-color: var(--color-error-bg);
+}
+
+.form-group.has-error input:focus,
+.form-group.has-error select:focus,
+.form-group.has-error textarea:focus,
+input.error:focus,
+select.error:focus,
+textarea.error:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+.error-message {
+  font-size: var(--font-size-xs);
+  color: var(--color-error);
+  min-height: 0;
+  line-height: 1.4;
+  transition: all var(--transition-fast);
+}
+
+.error-message:not(:empty) {
+  margin-top: var(--spacing-xs);
+  padding: var(--spacing-xs) 0;
+}
+
+/* ─── Field Description / Help Text ──────────────────────────────────────────── */
+
+.field-description {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+/* ─── Eligibility Banner ─────────────────────────────────────────────────────── */
+
+.eligibility-banner {
+  padding: var(--spacing-md) var(--spacing-lg);
+  background-color: var(--color-error-bg);
+  border: 1.5px solid var(--color-error-border);
+  border-radius: var(--radius-md);
+  color: var(--color-error);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  text-align: center;
+  animation: slideDown 0.3s ease;
+}
+
+.eligibility-banner[hidden] {
+  display: none;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ─── Contact Number Group ───────────────────────────────────────────────────── */
+
+.contact-number-group {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: stretch;
+}
+
+.contact-number-group select {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 120px;
+  padding-right: 2rem;
+}
+
+.contact-number-group input[type="tel"] {
+  flex: 1;
+}
+
+/* ─── Checkbox Inline (Not an Indian number + Consent checkboxes) ────────────── */
+
+.checkbox-inline {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  cursor: pointer;
+}
+
+.checkbox-inline input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+}
+
+.checkbox-inline label {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text);
+  cursor: pointer;
+  user-select: none;
+  line-height: 1.4;
+}
+
+/* ─── Consent Groups ─────────────────────────────────────────────────────────── */
+
+.consent-group {
+  padding: var(--spacing-md);
+  background-color: #f9fafb;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.consent-group .checkbox-inline label {
+  font-weight: 500;
+}
+
+/* ─── Radio Button Groups ────────────────────────────────────────────────────── */
+
+.radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 0.5rem 0.75rem;
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+  flex: 0 1 auto;
+}
+
+.radio-option:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+}
+
+.radio-option:has(input:checked) {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+}
+
+.radio-option input[type="radio"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.radio-option label {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  cursor: pointer;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* ─── File Upload Areas ──────────────────────────────────────────────────────── */
+
+input[type="file"] {
+  width: 100%;
+  padding: var(--spacing-md);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family);
+  color: var(--color-text-muted);
+  background-color: var(--color-surface);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+input[type="file"]:hover {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary-light);
+}
+
+input[type="file"]:focus {
+  outline: none;
+  border-color: var(--color-border-focus);
+  background-color: var(--color-primary-light);
+}
+
+input[type="file"].error {
+  border-color: var(--color-error);
+  background-color: var(--color-error-bg);
+}
+
+/* Drag-over visual cue — applied via JS on dragover */
+input[type="file"].drag-over {
+  border-color: var(--color-accent);
+  background-color: var(--color-accent-light);
+  border-style: solid;
+}
+
+/* ─── Upload Preview Containers ──────────────────────────────────────────────── */
+
+.upload-preview {
+  margin-top: var(--spacing-sm);
+}
+
+.upload-preview:empty {
+  display: none;
+}
+
+.upload-preview img {
+  max-width: 120px;
+  max-height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+}
+
+.upload-preview .file-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: #f3f4f6;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* ─── Payment Section ────────────────────────────────────────────────────────── */
+
+.payment-section {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-xl);
+  background: linear-gradient(to bottom, #f9fafb, var(--color-surface));
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+
+.payment-section h2 {
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: var(--spacing-md);
+}
+
+.fee-display {
+  padding: var(--spacing-md);
+  background-color: var(--color-accent-light);
+  border-radius: var(--radius-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.fee-display p {
+  font-size: var(--font-size-base);
+  color: var(--color-accent-dark);
+  margin: 0;
+}
+
+.fee-display strong {
+  font-size: var(--font-size-xl);
+  color: var(--color-accent-dark);
+}
+
+/* Consent warning message */
+.consent-warning {
+  font-size: var(--font-size-sm);
+  color: var(--color-warning);
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+}
+
+.consent-warning[hidden] {
+  display: none;
+}
+
+/* Pay button */
+.btn-pay {
+  display: inline-block;
+  width: 100%;
+  padding: 0.875rem var(--spacing-xl);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  font-family: var(--font-family);
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-pay:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-pay:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-pay:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  background: #9ca3af;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-pay:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ─── Payment Status (Pending / Success / Error) ─────────────────────────────── */
+
+.payment-status {
+  margin-top: var(--spacing-md);
+  font-size: var(--font-size-sm);
+  line-height: 1.5;
+}
+
+.payment-status:empty {
+  display: none;
+}
+
+.payment-status.pending {
+  color: var(--color-warning);
+  padding: var(--spacing-md);
+  background-color: var(--color-warning-bg);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.payment-status.success {
+  color: var(--color-success);
+  padding: var(--spacing-md);
+  background-color: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-md);
+}
+
+.payment-status.error {
+  color: var(--color-error);
+  padding: var(--spacing-md);
+  background-color: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  border-radius: var(--radius-md);
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+/* ─── QR Code Container ──────────────────────────────────────────────────────── */
+
+.qr-code-container {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.qr-code-container[hidden] {
+  display: none;
+}
+
+.qr-code-container img,
+.qr-code-container canvas {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: var(--radius-sm);
+}
+
+.qr-code-container p {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+/* ─── Confirmation Page ──────────────────────────────────────────────────────── */
+
+.confirmation-page {
+  max-width: 600px;
+  margin: var(--spacing-xl) auto;
+  padding: var(--spacing-xl);
+  text-align: center;
+  border-radius: var(--radius-lg);
+  background: var(--color-success-bg);
+  border: 1px solid var(--color-success-border);
+}
+
+.confirmation-page[hidden] {
+  display: none;
+}
+
+.confirmation-icon {
+  margin-bottom: var(--spacing-md);
+}
+
+.confirmation-page h2 {
+  color: #166534;
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-2xl);
+}
+
+.confirmation-message {
+  color: var(--color-accent-dark);
+  margin-bottom: var(--spacing-lg);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+}
+
+.confirmation-details {
+  text-align: left;
+  background: var(--color-surface);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
+  border: 1px solid #dcfce7;
+}
+
+.confirmation-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid #f0fdf4;
+}
+
+.confirmation-detail-row:last-child {
+  border-bottom: none;
+}
+
+.confirmation-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.confirmation-detail-row strong {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.confirmation-actions {
+  margin-top: var(--spacing-md);
+}
+
+.btn-print {
+  padding: 0.6rem 1.5rem;
+  background-color: var(--color-primary);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-family);
+  cursor: pointer;
+  transition: background-color var(--transition-normal);
+}
+
+.btn-print:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.btn-print:focus {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* ─── Responsive Design ──────────────────────────────────────────────────────── */
+
+/* Tablet and up (≥ 600px) */
+@media (min-width: 600px) {
+  #app {
+    padding: var(--spacing-xl);
+  }
+
+  .brand-header {
+    padding: var(--spacing-2xl) var(--spacing-xl);
+  }
+
+  .brand-header h1 {
+    font-size: var(--font-size-3xl);
+  }
+
+  .brand-header .subtitle {
+    font-size: var(--font-size-base);
+  }
+
+  .radio-group {
+    gap: var(--spacing-md);
+  }
+
+  .radio-option {
+    padding: 0.625rem 1rem;
+  }
+
+  .contact-number-group select {
+    min-width: 150px;
+  }
+
+  .payment-section {
+    padding: var(--spacing-2xl);
+  }
+
+  .confirmation-detail-row {
+    padding: 0.75rem 0;
+  }
+}
+
+/* Desktop (≥ 768px) */
+@media (min-width: 768px) {
+  #app {
+    max-width: 720px;
+    padding: var(--spacing-2xl);
+  }
+
+  #registration-form {
+    gap: var(--spacing-xl);
+  }
+
+  .form-group label,
+  .form-group legend {
+    font-size: var(--font-size-base);
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    padding: 0.875rem 1.125rem;
+  }
+}
+
+/* ─── Focus Visible (Keyboard navigation accessibility) ──────────────────────── */
+
+:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* ─── Reduced Motion ─────────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Print Styles ───────────────────────────────────────────────────────────── */
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .confirmation-page,
+  .confirmation-page * {
+    visibility: visible;
+  }
+
+  .confirmation-page {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: none;
+    box-shadow: none;
+    background: #ffffff;
+  }
+
+  .confirmation-actions {
+    display: none;
+  }
+}
